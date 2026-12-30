@@ -38,6 +38,7 @@
 //#endif
     "EntityRenderDispatcherMixin",
     "ItemFrameMixin",
+    "ClientLevelMixin",
     "IfcClientMixin",
     "TooltipPreviewMixin",
     "LevelRendererAccessor",

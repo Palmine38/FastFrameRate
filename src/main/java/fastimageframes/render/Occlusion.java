@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -45,6 +46,9 @@ public final class Occlusion {
     private static int cellZ;
     private static boolean enabled;
     private static boolean dirty;
+    private static boolean farChanged;
+    public static boolean everyChange;
+    private static long farApplied;
     private static boolean unsettled;
     private static int footprint = MAX_FOOTPRINT;
     private static double pUMin;
@@ -135,6 +139,11 @@ public final class Occlusion {
         now = nanos / 1000000L;
         budget = TESTS_PER_FRAME;
         spent = 0L;
+        if (farChanged && now - farApplied >= SETTLE_MILLIS) {
+            farChanged = false;
+            farApplied = now;
+            dirty = true;
+        }
         if (!CHANGED.isEmpty() && now - pruned >= PRUNE_MILLIS) {
             pruned = now;
             if (CHANGED.values().removeIf(time -> now - time >= SETTLE_MILLIS)) {
@@ -166,18 +175,15 @@ public final class Occlusion {
         enabled = !level.getBlockState(POS.set(x, y, z)).isSolidRender();
     }
 
-    public static void blocksChanged(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        for (int x = minX >> 4; x <= maxX >> 4; x++) {
-            for (int y = minY >> 4; y <= maxY >> 4; y++) {
-                for (int z = minZ >> 4; z <= maxZ >> 4; z++) {
-                    blocksChanged(x, y, z);
-                }
-            }
+    public static void blockChanged(BlockPos pos, BlockState before, BlockState after) {
+        if (!everyChange && before.isSolidRender() == after.isSolidRender()) {
+            return;
         }
-    }
-
-    public static void blocksChanged(int x, int y, int z) {
+        int x = pos.getX() >> 4;
+        int y = pos.getY() >> 4;
+        int z = pos.getZ() >> 4;
         if (Math.abs(x - (cellX >> 4)) > NEAR_SECTIONS || Math.abs(y - (cellY >> 4)) > NEAR_SECTIONS || Math.abs(z - (cellZ >> 4)) > NEAR_SECTIONS) {
+            farChanged = true;
             return;
         }
         dirty = true;

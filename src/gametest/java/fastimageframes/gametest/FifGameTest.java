@@ -1623,6 +1623,9 @@ public class FifGameTest implements FabricClientGameTest {
         }
         setBake(context, true);
         results.add(measure(context, "1600 maps behind windows | occlusion on"));
+        if (System.getenv("FIF_CHANGE_AB") != null) {
+            changeBench(context, world, wallZ);
+        }
 
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
@@ -1635,6 +1638,41 @@ public class FifGameTest implements FabricClientGameTest {
             }
         });
         context.waitTicks(40);
+    }
+
+    private void changeBench(ClientGameTestContext context, TestSingleplayerContext world, int wallZ) {
+        int z = (int) Math.floor(wallZ + VIEW_DISTANCE) + 3;
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < 4; i++) {
+                BlockPos a = new BlockPos(baseX - 6 + i * 4, baseY, z);
+                level.setBlockAndUpdate(a, Blocks.OBSERVER.defaultBlockState().setValue(net.minecraft.world.level.block.ObserverBlock.FACING, Direction.EAST));
+                level.setBlockAndUpdate(a.east(), Blocks.OBSERVER.defaultBlockState().setValue(net.minecraft.world.level.block.ObserverBlock.FACING, Direction.WEST));
+            }
+        });
+        context.waitTicks(40);
+        int rounds = Integer.parseInt(System.getenv().getOrDefault("FIF_ROUNDS", "3"));
+        for (int round = 0; round < rounds; round++) {
+            for (int step = 0; step < 2; step++) {
+                boolean every = (round + step) % 2 == 1;
+                context.runOnClient(client -> fastimageframes.render.Occlusion.everyChange = every);
+                context.waitTicks(20);
+                int generation = context.computeOnClient(client -> fastimageframes.render.Occlusion.generation());
+                String label = "1600 maps behind windows, 4 observer clocks | cache reset " + (every ? "on every block change" : "on opacity changes ");
+                results.add(measure(context, label));
+                int resets = context.computeOnClient(client -> fastimageframes.render.Occlusion.generation()) - generation;
+                results.add(label + " | cache generations during the run: " + resets);
+            }
+        }
+        context.runOnClient(client -> fastimageframes.render.Occlusion.everyChange = false);
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            for (int i = 0; i < 4; i++) {
+                BlockPos a = new BlockPos(baseX - 6 + i * 4, baseY, z);
+                level.setBlockAndUpdate(a, Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(a.east(), Blocks.AIR.defaultBlockState());
+            }
+        });
     }
 
     private void occlusionRounds(ClientGameTestContext context, String scene) {

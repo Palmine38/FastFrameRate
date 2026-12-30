@@ -1,8 +1,8 @@
 # Fast FrameRate
-*Formerly **Fast ImageFrames**.*
+*Formerly **Fast ImageFrames.***
 
 
-**Makes item frames and map walls much faster (up to 50x), without changing how they look.**
+**Makes item frames and map walls much faster, without changing the way they look.**
 
 ![64x36 wall on Minecraft 26.3 with Fast FrameRate 1.10.1. Enchanted shields: Vanilla 26 FPS, Fabulously Optimized 34 FPS, FO + Fast FrameRate 835 FPS. 1080p images with ImageFrame Client: 13, 17 and 938 FPS.](https://raw.githubusercontent.com/Palmine38/FastImageFrame/main/images/showcase-landscape.png)
 
@@ -78,14 +78,13 @@ FrameRate handles the HD images of the ImageFrame plugin:
 
 ## Measured gains
 
-In-game test, 854x480 window, RTX 4060 laptop, Minecraft 1.21.8:
+In-game test, 854x480 window, RTX 4060 laptop, Minecraft 26.3, wall of 64x36 (2304) item frames. "FO" is the
+Fabulously Optimized modpack, which already includes Sodium, Lithium, ImmediatelyFast, Entity Culling and more.
 
-| Scene | Vanilla | Fast FrameRate |
-|---|---|---|
-| Wall of 1600 maps (40x40) | 13 FPS | 725 FPS |
-| Wall of 1600 HD maps with ImageFrame Client | 18 FPS | 656 FPS |
-| Animated wall, 400 maps, one image per tick | 60 FPS | 687 FPS |
-| 400 item frames holding 12 kinds of items | 94 FPS | 512 FPS |
+| Scene | Vanilla | FO | FO + Fast FrameRate |
+|---|---|---|---|
+| 2304 enchanted shields with banner patterns | 26 FPS | 34 FPS | 835 FPS |
+| 2304 HD images (1080 px) with ImageFrame Client | 13 FPS | 17 FPS | 938 FPS |
 
 On a real Paper server with a wall of 2160 HD images (4000 px each): about 30 FPS with ImageFrame Client alone,
 about 800 FPS with Fast FrameRate.
@@ -100,7 +99,15 @@ about 800 FPS with Fast FrameRate.
 ## Settings
 
 Everything can be turned on and off from **Mod Menu**, one page per group of settings, every option explained in its
-tooltip. English and French.
+tooltip.
+
+## Supported languages
+
+- English
+- French
+- Chinese (Simplified) 
+
+*Thanks to [Antquu](https://github.com/antquu) for helping with the Chinese translation.*
 
 ## License
 

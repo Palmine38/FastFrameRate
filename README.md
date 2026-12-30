@@ -59,6 +59,12 @@ vanilla screenshots.
 - **Frame checks spread over frames** (1.10.3): baked frames were checked a quarter at a time every game tick (576
   frames per tick on a 64x36 wall). The checks now run at the start of rendered frames, within a time quota, for a
   full pass every 200 ms: on 26.3 a tick takes 0.7-0.9 ms instead of 1.4-1.9 ms.
+- **Hide behind blocks cache kept through redstone** (1.10.4): the cache of the hide behind blocks test was cleared
+  for every block update near the camera (levers, redstone, doors, crops, random ticks). It is now cleared only when a
+  block becomes or stops being a full opaque block, and changes more than 5 sections away are grouped into one update
+  per second at most. 1600 maps behind a wall with windows and 4 observer clocks next to the player (26.3): about
+  120 cache resets per run down to 0, 2130 to 2459 FPS (+15%); on 1.21.8 the same resets are gone but the FPS change
+  stays within noise (1625 to 1639).
 - **Glow item frames too**: normal and glow item frames are optimized the same way, and a change of light (torches,
   dynamic lights) does not rebuild anything.
 - **No useless map updates**: the game no longer rebuilds a whole map texture when a packet only moves markers.
